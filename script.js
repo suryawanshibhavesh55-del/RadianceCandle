@@ -1,3 +1,61 @@
+// Static collection image lists generated from local assets folder
+// These arrays are intentionally global so individual pages can use them without an API.
+window.COLLECTION_IMAGES = {
+    'scented': [
+        "2.jpeg",
+        "WhatsApp Image 2026-07-07 at 1.22.41 PM (1).jpeg",
+        "WhatsApp Image 2026-07-07 at 1.22.47 PM.jpeg",
+        "WhatsApp Image 2026-07-07 at 1.22.49 PM.jpeg",
+        "WhatsApp Image 2026-07-07 at 1.22.50 PM.jpeg",
+        "WhatsApp Image 2026-07-07 at 1.22.51 PM (1).jpeg",
+        "WhatsApp Image 2026-07-07 at 1.22.51 PM.jpeg",
+        "WhatsApp Image 2026-07-07 at 1.22.53 PM (1).jpeg",
+        "WhatsApp Image 2026-07-07 at 1.22.53 PM (2).jpeg",
+        "WhatsApp Image 2026-07-07 at 1.22.53 PM.jpeg",
+        "WhatsApp Image 2026-07-07 at 1.22.54 PM.jpeg",
+        "WhatsApp Image 2026-07-07 at 1.22.55 PM (1).jpeg",
+        "WhatsApp Image 2026-07-07 at 1.22.55 PM.jpeg",
+        "WhatsApp Image 2026-07-07 at 1.22.56 PM (1).jpeg",
+        "WhatsApp Image 2026-07-07 at 1.22.56 PM.jpeg",
+        "WhatsApp Image 2026-07-07 at 1.22.57 PM (1).jpeg",
+        "WhatsApp Image 2026-07-07 at 1.22.57 PM (2).jpeg",
+        "WhatsApp Image 2026-07-07 at 1.22.57 PM.jpeg",
+        "WhatsApp Image 2026-07-07 at 1.22.58 PM.jpeg",
+        "WhatsApp Image 2026-07-07 at 1.22.59 PM.jpeg",
+        "WhatsApp Image 2026-07-07 at 1.23.07 PM.jpeg",
+        "WhatsApp Image 2026-07-07 at 1.23.09 PM (1).jpeg",
+        "WhatsApp Image 2026-07-07 at 1.23.09 PM.jpeg",
+        "WhatsApp Image 2026-07-07 at 1.23.10 PM.jpeg"
+    ],
+    'gift-hampers': [
+        "WhatsApp Image 2026-07-07 at 3.50.32 PM.jpeg",
+        "WhatsApp Image 2026-07-07 at 3.50.33 PM.jpeg",
+        "WhatsApp Image 2026-07-07 at 3.50.39 PM.jpeg"
+    ],
+    'home-decor': [
+        "WhatsApp Image 2026-07-07 at 3.51.28 PM (1).jpeg",
+        "WhatsApp Image 2026-07-07 at 3.51.28 PM.jpeg",
+        "WhatsApp Image 2026-07-07 at 3.51.29 PM (1).jpeg",
+        "WhatsApp Image 2026-07-07 at 3.51.29 PM.jpeg",
+        "WhatsApp Image 2026-07-07 at 3.51.30 PM (1).jpeg",
+        "WhatsApp Image 2026-07-07 at 3.51.30 PM (2).jpeg",
+        "WhatsApp Image 2026-07-07 at 3.51.30 PM.jpeg",
+        "WhatsApp Image 2026-07-07 at 3.51.31 PM (1).jpeg",
+        "WhatsApp Image 2026-07-07 at 3.51.31 PM.jpeg",
+        "WhatsApp Image 2026-07-07 at 3.51.32 PM (1).jpeg",
+        "WhatsApp Image 2026-07-07 at 3.51.32 PM.jpeg",
+        "WhatsApp Image 2026-07-07 at 3.51.34 PM.jpeg",
+        "WhatsApp Image 2026-07-07 at 3.51.35 PM.jpeg",
+        "WhatsApp Image 2026-07-07 at 3.51.37 PM.jpeg",
+        "WhatsApp Image 2026-07-07 at 3.51.38 PM.jpeg"
+    ],
+    'festival': [
+        "WhatsApp Image 2026-07-07 at 3.51.03 PM (1).jpeg",
+        "WhatsApp Image 2026-07-07 at 3.51.03 PM.jpeg",
+        "WhatsApp Image 2026-07-07 at 3.51.04 PM.jpeg"
+    ]
+};
+
 document.addEventListener('DOMContentLoaded', () => {
     // Sticky Header Scroll Effect
     const header = document.getElementById('site-header');
@@ -343,36 +401,30 @@ document.addEventListener('DOMContentLoaded', () => {
         const gallery = document.querySelector(queryClass);
         if (!gallery) return;
 
-        fetch(`/api/images?collection=${col}`)
-            .then(res => res.json())
-            .then(data => {
-                if (data.images && data.images.length > 0) {
-                    gallery.innerHTML = ''; // clear loading state placeholders
-                    const imagesToLoad = data.images.slice(0, 3);
-                    imagesToLoad.forEach(imgSrc => {
-                        const item = document.createElement('div');
-                        item.className = 'gallery-item';
-                        item.style.cursor = 'zoom-in';
-                        
-                        let displayName = col.replace('-', ' ') + ' Candle';
+        // Use the static collection lists embedded in window.COLLECTION_IMAGES
+        const images = (window.COLLECTION_IMAGES && window.COLLECTION_IMAGES[col]) || [];
+        if (images.length > 0) {
+            gallery.innerHTML = '';
+            const imagesToLoad = images.slice(0, 3);
+            imagesToLoad.forEach(imgSrc => {
+                const item = document.createElement('div');
+                item.className = 'gallery-item';
+                item.style.cursor = 'zoom-in';
 
-                        const img = document.createElement('img');
-                        // Serve from the renamed exact subfolder paths
-                        const subFolder = col === 'gift-hampers' ? 'gift hampers' : col === 'home-decor' ? 'home decor' : col;
-                        img.src = `assets/${subFolder}/${imgSrc}`;
-                        img.alt = displayName;
-                        img.loading = 'lazy';
+                let displayName = col.replace('-', ' ') + ' Candle';
 
-                        item.appendChild(img);
-                        gallery.appendChild(item);
-                    });
-                } else {
-                    gallery.innerHTML = '<div style="grid-column: 1/-1; text-align: center; color: var(--text-light); font-size: 0.85rem; padding: 20px;">No images found in folder.</div>';
-                }
-            })
-            .catch(err => {
-                console.error(`Error loading collection ${col}:`, err);
-                gallery.innerHTML = '<div style="grid-column: 1/-1; text-align: center; color: var(--text-light); font-size: 0.85rem; padding: 20px;">Failed to load collection images.</div>';
+                const img = document.createElement('img');
+                const subFolder = col === 'gift-hampers' ? 'gift hampers' : col === 'home-decor' ? 'home decor' : col;
+                img.src = `assets/${subFolder}/${imgSrc}`;
+                img.alt = displayName;
+                img.loading = 'lazy';
+                img.decoding = 'async';
+
+                item.appendChild(img);
+                gallery.appendChild(item);
             });
+        } else {
+            gallery.innerHTML = '<div style="grid-column: 1/-1; text-align: center; color: var(--text-light); font-size: 0.85rem; padding: 20px;">No images found in folder.</div>';
+        }
     });
 });

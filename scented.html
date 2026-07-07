@@ -272,45 +272,37 @@
         document.addEventListener('DOMContentLoaded', () => {
             const grid = document.getElementById('all-products-grid');
             
-            fetch('/api/images?collection=scented')
-                .then(res => res.json())
-                .then(data => {
-                    if (data.images && data.images.length > 0) {
-                        grid.innerHTML = ''; // Clear loading
-                        data.images.forEach((imgSrc, index) => {
-                            // Extract clean name from filename
-                            let cleanName = imgSrc
-                                .replace(/\.[^/.]+$/, "") // strip extension
-                                .replace(/WhatsApp Image \d{4}-\d{2}-\d{2} at [\d\.]+ [AP]M( \(\d+\))?/, "") // remove timestamp pattern
-                                .trim();
-                            
-                            if (!cleanName || cleanName.length < 2) {
-                                cleanName = `Scented Candle #${index + 1}`;
-                            } else {
-                                // Capitalize words
-                                cleanName = cleanName.split(' ').map(w => w.charAt(0).toUpperCase() + w.slice(1)).join(' ');
-                            }
-                            
-                            const card = document.createElement('div');
-                            card.className = 'product-card';
-                            card.innerHTML = `
-                                <div class="product-image-wrapper" style="margin-bottom: 12px;">
-                                    <img src="assets/scented/${imgSrc}" alt="${cleanName}" loading="lazy">
-                                </div>
-                                <div class="product-info" style="text-align: center; padding-bottom: 8px;">
-                                    <h3 class="product-title" style="height: auto; margin-bottom: 0; font-size: 0.95rem; font-weight: 500;">${cleanName}</h3>
-                                </div>
-                            `;
-                            grid.appendChild(card);
-                        });
+            // Use the embedded static image list for scented collection
+            const images = (window.COLLECTION_IMAGES && window.COLLECTION_IMAGES['scented']) || [];
+            if (images.length > 0) {
+                grid.innerHTML = '';
+                images.forEach((imgSrc, index) => {
+                    let cleanName = imgSrc
+                        .replace(/\.[^/.]+$/, "") // strip extension
+                        .replace(/WhatsApp Image \d{4}-\d{2}-\d{2} at [\d\.]+ [AP]M( \(\d+\))?/, "") // remove timestamp pattern
+                        .trim();
+
+                    if (!cleanName || cleanName.length < 2) {
+                        cleanName = `Scented Candle #${index + 1}`;
                     } else {
-                        grid.innerHTML = '<p style="grid-column: 1/-1; text-align: center; color: var(--text-light); padding: 40px 0;">No scented candles found in assets/scented/ folder.</p>';
+                        cleanName = cleanName.split(' ').map(w => w.charAt(0).toUpperCase() + w.slice(1)).join(' ');
                     }
-                })
-                .catch(err => {
-                    console.error('Error loading products:', err);
-                    grid.innerHTML = '<p style="grid-column: 1/-1; text-align: center; color: var(--text-light); padding: 40px 0;">Failed to load products.</p>';
+
+                    const card = document.createElement('div');
+                    card.className = 'product-card';
+                    card.innerHTML = `
+                        <div class="product-image-wrapper" style="margin-bottom: 12px;">
+                            <img src="assets/scented/${imgSrc}" alt="${cleanName}" loading="lazy" decoding="async">
+                        </div>
+                        <div class="product-info" style="text-align: center; padding-bottom: 8px;">
+                            <h3 class="product-title" style="height: auto; margin-bottom: 0; font-size: 0.95rem; font-weight: 500;">${cleanName}</h3>
+                        </div>
+                    `;
+                    grid.appendChild(card);
                 });
+            } else {
+                grid.innerHTML = '<p style="grid-column: 1/-1; text-align: center; color: var(--text-light); padding: 40px 0;">No scented candles found in assets/scented/ folder.</p>';
+            }
         });
     </script>
 </body>
